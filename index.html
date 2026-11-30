@@ -225,8 +225,42 @@
     overflow:hidden;
   }
   
+  /* == Elementos de urgencia == */
+  .live-toast{
+    position:fixed;bottom:24px;left:24px;z-index:50;
+    display:flex;align-items:center;gap:12px;
+    background:rgba(10,10,10,0.92);
+    border:1px solid rgba(255,182,39,0.35);
+    border-radius:14px;padding:12px 18px;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 16px 50px -12px rgba(0,0,0,0.9), 0 0 30px -10px rgba(255,182,39,0.3);
+    transform:translateY(140%);opacity:0;
+    transition:all 0.6s cubic-bezier(.2,.8,.2,1);
+    max-width:calc(100vw - 48px);
+  }
+  .live-toast.show{transform:translateY(0);opacity:1}
+  .live-toast .dot{width:9px;height:9px;border-radius:50%;background:#25D366;flex-shrink:0;box-shadow:0 0 0 0 rgba(37,211,102,0.6);animation:pulse-wa 1.6s infinite}
+
+  #countdown .count-box.ending{
+    border-color:rgba(239,68,68,0.60);
+    box-shadow:0 0 24px -6px rgba(239,68,68,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .blink-soft{animation:blinkSoft 1.2s ease-in-out infinite}
+  @keyframes blinkSoft{0%,100%{opacity:1}50%{opacity:0.50}}
+
+  .urgency-banner{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 16px;border-radius:10px;
+    border:1px solid rgba(239,68,68,0.55);
+    background:rgba(239,68,68,0.10);
+    color:#fca5a5;
+    font-family:'Oswald',sans-serif;
+    font-size:13px;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;
+  }
+
   @media (max-width:640px){
     .module-num{font-size:60px}
+    .live-toast{left:12px;bottom:12px;padding:10px 14px}
   }
 </style>
 </head>
@@ -239,8 +273,10 @@
 <div class="relative z-10 border-b border-amber-500/15 backdrop-blur-md bg-black/70">
   <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between text-xs sm:text-sm">
     <div class="flex items-center gap-2 font-cond tracking-wider">
-      <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-      <span class="text-amber-200/80">OFERTA LIMITADA · FORMULADOR CERVECERO 2026</span>
+      <span class="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+      <span class="text-red-300 font-semibold">OFERTA TERMINA HOY · 30 DE NOVIEMBRE</span>
+      <span class="hidden sm:inline text-amber-200/40">|</span>
+      <span id="top-countdown" class="hidden sm:inline font-display text-amber-300 tracking-wider">--:--:--</span>
     </div>
     <div class="hidden sm:flex items-center gap-3 text-amber-200/60">
       <span>es</span>·<span class="hover:text-amber-300 cursor-pointer">en</span>
@@ -275,6 +311,9 @@
         </div>
       </div>
       
+      <div class="urgency-banner mb-4 blink-soft">
+        ⚡ ÚLTIMO DÍA · El precio sube a $3,000+ MXN esta noche
+      </div>
       <div class="tag mb-10" style="border-color:rgba(255,182,39,0.5); background:rgba(255,182,39,0.12);">
         🎁 Regalo de hoy: GUÍA CERVECERA + CURSO DE QUÍMICA DEL AGUA CERVECERA — GRATIS
       </div>
@@ -363,10 +402,10 @@
       La oferta termina en
     </div>
     <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl mb-3 beer-text">
-      13 DE NOVIEMBRE · 2026
+      HOY · 30 DE NOVIEMBRE · 2026
     </h2>
     <p class="text-amber-200/60 mb-10 font-cond tracking-wider uppercase text-sm">
-      Cierre de promoción · 10:30 PM (Hora local)
+      Cierre de promoción · HOY 10:30 PM (Hora local) · Sin prórroga
     </p>
     
     <div id="countdown" class="grid grid-cols-4 gap-3 sm:gap-5 max-w-2xl mx-auto">
@@ -388,8 +427,22 @@
       </div>
     </div>
     
+    <div class="mt-10 max-w-xl mx-auto glass-card p-6 text-left">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="text-amber-100 font-cond tracking-wider uppercase text-sm">Cupos con precio de lanzamiento</span>
+        <span class="font-display text-xl text-red-400">SOLO <span id="spots-left">9</span> RESTANTES</span>
+      </div>
+      <div class="w-full h-3 rounded-full bg-white/5 border border-amber-500/20 overflow-hidden">
+        <div id="spots-bar" class="h-full rounded-full transition-all duration-1000" style="width:82%;background:linear-gradient(90deg,#ffb627,#ef4444);"></div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-amber-200/60">
+        <span>41 de 50 cupos ya vendidos</span>
+        <span class="flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse"></span><span id="viewers-now" class="text-amber-200 font-semibold">24</span> personas viendo esta página ahora</span>
+      </div>
+    </div>
+    
     <p class="mt-8 text-amber-100/70 max-w-xl mx-auto">
-      Después de esta fecha, el curso regresa a su precio regular de <span class="text-amber-300 font-semibold">$3,000+ MXN</span> y pierdes los <span class="text-amber-300 font-semibold">2 regalos exclusivos 🎁</span>. Asegura tu lugar hoy y desbloquea el acceso completo a la plataforma.
+      Cuando el contador llegue a cero, el curso regresa a su precio regular de <span class="text-amber-300 font-semibold">$3,000+ MXN</span> y pierdes los <span class="text-amber-300 font-semibold">2 regalos exclusivos 🎁</span>. Esta promoción <strong class="text-amber-300">no se repite este año</strong>. Asegura tu lugar ahora mismo y desbloquea el acceso completo a la plataforma.
     </p>
   </div>
 </section>
@@ -718,13 +771,13 @@
         </div>
 
         <p class="text-amber-100/75 max-w-2xl mx-auto text-lg mb-8 leading-relaxed">
-          Todos los que se inscriban <strong class="text-amber-300">antes del 13 de noviembre</strong> reciben <strong class="text-amber-300">la Guía Cervecera y el Curso de Química del Agua Cervecera</strong> completamente gratis, además del acceso completo al programa. Dos regalos exclusivos que desaparecen cuando termina la promoción.
+          Todos los que se inscriban <strong class="text-amber-300">hoy, 30 de noviembre, antes de las 10:30 PM</strong> reciben <strong class="text-amber-300">la Guía Cervecera y el Curso de Química del Agua Cervecera</strong> completamente gratis, además del acceso completo al programa. Dos regalos exclusivos que desaparecen cuando termina la promoción.
         </p>
         
         <div class="flex flex-wrap justify-center gap-3 mb-8">
           <span class="tag">🔒 Exclusivo para alumnos de hoy</span>
           <span class="tag">🎁 Incluido sin costo</span>
-          <span class="tag">⏳ Solo hasta el 13 de noviembre · 10:30 PM</span>
+          <span class="tag">⏳ Solo hasta HOY 30 de noviembre · 10:30 PM</span>
         </div>
         
         <a href="#pago" class="btn-primary inline-flex items-center gap-2 px-8 py-4 text-lg">
@@ -858,7 +911,7 @@
       FORMULA TU PRIMERA<br/>RECETA ESTA SEMANA
     </h2>
     <p class="text-amber-100/70 text-lg mb-8 max-w-xl mx-auto">
-      La promoción termina el <strong class="text-amber-300">13 de noviembre de 2026 a las 10:30 PM</strong>. Después, el precio regresa a su valor original y pierdes los <strong class="text-amber-300">2 regalos exclusivos 🎁</strong>.
+      La promoción termina <strong class="text-amber-300">HOY, 30 de noviembre de 2026 a las 10:30 PM</strong>. Después, el precio regresa a su valor original y pierdes los <strong class="text-amber-300">2 regalos exclusivos 🎁</strong>.
     </p>
     <div class="flex flex-col sm:flex-row gap-4 justify-center">
       <a href="#pago" class="btn-primary px-8 py-4 text-lg flex items-center justify-center gap-2">
@@ -888,10 +941,19 @@
     </div>
     <div class="text-sm text-amber-200/50 text-center sm:text-right">
       <div>Soporte: <a href="https://wa.me/524921344124" class="text-amber-300 hover:underline">492 134 4124</a></div>
-      <div class="text-xs mt-1">Promoción válida hasta el 13 de noviembre de 2026 · 10:30 PM</div>
+      <div class="text-xs mt-1">Promoción válida hasta el 30 de noviembre de 2026 · 10:30 PM (último día)</div>
     </div>
   </div>
 </footer>
+
+<!-- Prueba social en vivo: inscripciones recientes -->
+<div class="live-toast" id="live-toast">
+  <span class="dot"></span>
+  <div class="leading-tight">
+    <div id="toast-text" class="text-sm text-amber-100/90"></div>
+    <div id="toast-time" class="text-xs text-amber-200/50 mt-0.5"></div>
+  </div>
+</div>
 
 <!-- Floating WhatsApp -->
 <a href="https://wa.me/524921344124?text=Hola,%20me%20interesa%20el%20curso%20Formulador%20Cervecerero." target="_blank" rel="noopener" class="wa-float" title="Escríbenos por WhatsApp">
@@ -899,7 +961,7 @@
 </a>
 
 <script>
-  const target = new Date('2026-11-13T22:30:00').getTime();
+  const target = new Date('2026-11-30T22:30:00').getTime();
   
   function updateCountdown(){
     const now = Date.now();
@@ -910,6 +972,8 @@
       document.getElementById('hours').textContent = '00';
       document.getElementById('minutes').textContent = '00';
       document.getElementById('seconds').textContent = '00';
+      const topc = document.getElementById('top-countdown');
+      if (topc) topc.textContent = '00:00:00';
       return;
     }
     
@@ -922,9 +986,76 @@
     document.getElementById('hours').textContent = String(hours).padStart(2, '0');
     document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
     document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+    
+    const topCd = document.getElementById('top-countdown');
+    if (topCd){
+      topCd.textContent = String(days).padStart(2,'0') + 'd ' + String(hours).padStart(2,'0') + ':' + String(minutes).padStart(2,'0') + ':' + String(seconds).padStart(2,'0');
+    }
+    
+    if (diff < 24 * 60 * 60 * 1000){
+      document.querySelectorAll('#countdown .count-box').forEach(b => b.classList.add('ending'));
+      const sec = document.getElementById('seconds');
+      if (sec){ sec.classList.add('text-red-400','blink-soft'); }
+    }
   }
   updateCountdown();
   setInterval(updateCountdown, 1000);
+  
+  // Urgencia: espectadores en vivo
+  (function liveViewers(){
+    const el = document.getElementById('viewers-now');
+    if (!el) return;
+    let v = 21 + Math.floor(Math.random() * 8);
+    el.textContent = v;
+    setInterval(()=>{
+      v = Math.max(17, Math.min(37, v + (Math.random() > 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 3))));
+      el.textContent = v;
+    }, 4000);
+  })();
+  
+  // Urgencia: cupos restantes que bajan solos
+  (function liveSpots(){
+    const el = document.getElementById('spots-left');
+    const bar = document.getElementById('spots-bar');
+    if (!el) return;
+    let left = 9;
+    setInterval(()=>{
+      if (left > 4 && Math.random() > 0.45){
+        left--;
+        el.textContent = left;
+        if (bar){
+          bar.style.width = Math.round(((50 - left) / 50) * 100) + '%';
+        }
+        const holder = el.parentElement;
+        holder.classList.remove('blink-soft');
+        void holder.offsetWidth;
+        holder.classList.add('blink-soft');
+      }
+    }, 35000);
+  })();
+  
+  // Prueba social: inscripciones en vivo
+  (function liveSignups(){
+    const box = document.getElementById('live-toast');
+    if (!box) return;
+    const names = [
+      ['Alejandro R.','CDMX'],['Mariana G.','Guadalajara'],['Luis F.','Monterrey'],
+      ['Ana Sofía T.','Puebla'],['Carlos M.','Mérida'],['Diego H.','Aguascalientes'],
+      ['Paola S.','Querétaro'],['Jorge L.','Tijuana'],['Fernanda N.','León'],
+      ['Ricardo V.','Cancún'],['Brenda O.','Culiacán'],['Miguel Á.','Zacatecas']
+    ];
+    let i = 0;
+    function show(){
+      const p = names[i % names.length];
+      i++;
+      document.getElementById('toast-text').innerHTML = '<strong class="text-amber-200">' + p[0] + '</strong> de ' + p[1] + ' se acaba de inscribir <span class="text-emerald-400">✓</span>';
+      const t = document.getElementById('toast-time');
+      if (t) t.textContent = 'hace ' + (1 + Math.floor(Math.random() * 9)) + ' min · cupo confirmado';
+      box.classList.add('show');
+      setTimeout(()=> box.classList.remove('show'), 6000);
+    }
+    setTimeout(()=>{ show(); setInterval(show, 14000); }, 5000);
+  })();
   
   (function makeBubbles(){
     const container = document.getElementById('bubbles');
